@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}All Donation Requests - Admin{% endblock %}
+{% block content %}
+<section class="admin-page-section">
+    <div class="admin-page-container">
+        <div class="page-header">
+            <div>
+                <h2><i class="fas fa-file-medical"></i> Donation Requests</h2>
+                <p>View and manage all donor blood donation requests</p>
+            </div>
+            <div class="page-header-actions">
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- FILTER TABS -->
+        <div class="filter-tabs">
+            <a href="{{ url_for('admin_requests') }}?status=ALL"
+               class="filter-tab {% if status_filter=='ALL' %}active{% endif %}">All</a>
+            <a href="{{ url_for('admin_requests') }}?status=PENDING"
+               class="filter-tab pending-tab {% if status_filter=='PENDING' %}active{% endif %}">Pending</a>
+            <a href="{{ url_for('admin_requests') }}?status=APPROVED"
+               class="filter-tab approved-tab {% if status_filter=='APPROVED' %}active{% endif %}">Approved</a>
+            <a href="{{ url_for('admin_requests') }}?status=REJECTED"
+               class="filter-tab rejected-tab {% if status_filter=='REJECTED' %}active{% endif %}">Rejected</a>
+        </div>
+
+        {% if requests_list %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Donor Name</th>
+                        <th>Email</th>
+                        <th>Blood Group</th>
+                        <th>Donation Date</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Decided</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests_list %}
+                    <tr class="{% if req.status == 'PENDING' %}row-pending{% elif req.status == 'APPROVED' %}row-approved{% else %}row-rejected{% endif %}">
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ req.donor_name }}</strong></td>
+                        <td>{{ req.donor_email }}</td>
+                        <td><span class="blood-badge">{{ req.blood_group }}</span></td>
+                        <td>{{ req.donation_date }}</td>
+                        <td>{{ req.location }}</td>
+                        <td><span class="status-pill status-{{ req.status.lower() }}">{{ req.status }}</span></td>
+                        <td>{{ req.submitted_at[:10] }}</td>
+                        <td>{{ req.decided_at[:10] if req.decided_at else '-' }}</td>
+                        <td>
+                            {% if req.email_sent %}
+                            <span class="email-sent"><i class="fas fa-check-circle"></i> Sent</span>
+                            {% elif req.status != 'PENDING' %}
+                            <span class="email-failed"><i class="fas fa-times-circle"></i> Failed</span>
+                            {% else %}
+                            <span class="email-pending">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if req.status == 'PENDING' %}
+                            <div class="action-btns">
+                                <form method="POST" action="{{ url_for('approve_request', req_id=req.id) }}" style="display:inline"
+                                      onsubmit="return confirm('Approve and send email to {{ req.donor_email }}?')">
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="fas fa-check"></i> Approve
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-sm btn-danger"
+                                        onclick="openRejectModal({{ req.id }}, '{{ req.donor_email }}')">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                            </div>
+                            {% else %}
+                            <span class="text-muted">Processed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-file-medical"></i>
+            <p>No {{ status_filter.lower() }} requests found.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- REJECT MODAL -->
+<div class="modal-overlay" id="rejectModal" style="display:none">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3><i class="fas fa-times-circle"></i> Reject Donation Request</h3>
+            <button onclick="closeRejectModal()" class="modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <form method="POST" id="rejectForm">
+            <div class="modal-body">
+                <p>Rejecting request for: <strong id="rejectEmail"></strong></p>
+                <div class="form-group">
+                    <label>Reason (optional, stored for records only)</label>
+                    <textarea name="admin_note" class="form-control" rows="3"
+                              placeholder="Enter reason for rejection..."></textarea>
+                </div>
+                <p class="modal-warning"><i class="fas fa-envelope"></i> A rejection notification email will be sent to the donor.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeRejectModal()" class="btn btn-outline-secondary">Cancel</button>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-times"></i> Confirm Rejection
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function openRejectModal(reqId, email) {
+    document.getElementById('rejectForm').action = '/admin/reject/' + reqId;
+    document.getElementById('rejectEmail').textContent = email;
+    document.getElementById('rejectModal').style.display = 'flex';
+}
+function closeRejectModal() {
+    document.getElementById('rejectModal').style.display = 'none';
+}
+</script>
+{% endblock %}

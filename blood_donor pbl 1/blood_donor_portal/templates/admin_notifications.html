@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Notification History - Admin{% endblock %}
+{% block content %}
+<section class="admin-page-section">
+    <div class="admin-page-container">
+        <div class="page-header">
+            <div>
+                <h2><i class="fas fa-bell"></i> Email Notification History</h2>
+                <p>All emails sent through the portal</p>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+
+        {% if notifications %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Recipient Email</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                        <th>Sent At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for n in notifications %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ n.recipient_email }}</td>
+                        <td>{{ n.subject }}</td>
+                        <td>
+                            {% if n.status == 'SENT' %}
+                            <span class="status-pill status-approved"><i class="fas fa-check"></i> Sent</span>
+                            {% else %}
+                            <span class="status-pill status-rejected"><i class="fas fa-times"></i> Failed</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ n.sent_at[:16] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-bell-slash"></i>
+            <p>No notifications sent yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

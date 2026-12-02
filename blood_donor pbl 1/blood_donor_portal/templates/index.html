@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+{% block title %}Home - Blood Donor and Emergency Availability Portal{% endblock %}
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero" id="home">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-badge"><i class="fas fa-heartbeat"></i> Life-Saving Platform</div>
+        <h1 class="hero-title">Blood Donor and Emergency<br><span class="highlight">Availability Portal</span></h1>
+        <p class="hero-tagline">Donate Blood, Save Lives.</p>
+        <p class="hero-desc">Connecting blood donors with those in need. Every drop counts, every donor matters.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('emergency_request') }}" class="btn btn-emergency pulse-btn">
+                <i class="fas fa-ambulance"></i> Emergency Request
+            </a>
+            <a href="{{ url_for('blood_availability') }}" class="btn btn-outline-white">
+                <i class="fas fa-tint"></i> Check Blood Availability
+            </a>
+        </div>
+    </div>
+    <div class="hero-scroll">
+        <i class="fas fa-chevron-down"></i>
+    </div>
+</section>
+
+<!-- THREE MAIN OPTIONS -->
+<section class="options-section" id="options">
+    <div class="section-container">
+        <div class="section-header">
+            <h2>Get Started</h2>
+            <p>Choose your role and access the portal</p>
+        </div>
+        <div class="options-grid">
+            <!-- ADMIN LOGIN -->
+            <div class="option-card admin-card">
+                <div class="option-icon">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <h3>Admin Login</h3>
+                <p>Access the administrative dashboard to manage donors, approve requests, and monitor blood stock levels.</p>
+                <ul class="option-features">
+                    <li><i class="fas fa-check"></i> Manage Donors</li>
+                    <li><i class="fas fa-check"></i> Approve/Reject Requests</li>
+                    <li><i class="fas fa-check"></i> Manage Blood Stock</li>
+                    <li><i class="fas fa-check"></i> View Emergency Alerts</li>
+                </ul>
+                <a href="{{ url_for('admin_login') }}" class="btn btn-admin">
+                    <i class="fas fa-sign-in-alt"></i> Admin Login
+                </a>
+            </div>
+
+            <!-- DONOR LOGIN -->
+            <div class="option-card donor-card featured-card">
+                <div class="featured-badge">Most Popular</div>
+                <div class="option-icon">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <h3>Donor Login</h3>
+                <p>Registered donors can log in to submit donation requests, view status updates, and manage their profile.</p>
+                <ul class="option-features">
+                    <li><i class="fas fa-check"></i> Submit Donation Requests</li>
+                    <li><i class="fas fa-check"></i> Track Request Status</li>
+                    <li><i class="fas fa-check"></i> View Notifications</li>
+                    <li><i class="fas fa-check"></i> Manage Profile</li>
+                </ul>
+                <a href="{{ url_for('donor_login') }}" class="btn btn-donor">
+                    <i class="fas fa-sign-in-alt"></i> Donor Login
+                </a>
+            </div>
+
+            <!-- NEW REGISTRATION -->
+            <div class="option-card register-card">
+                <div class="option-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h3>New Donor Registration</h3>
+                <p>New to the portal? Register as a blood donor today and join our life-saving community.</p>
+                <ul class="option-features">
+                    <li><i class="fas fa-check"></i> Free Registration</li>
+                    <li><i class="fas fa-check"></i> Secure Profile</li>
+                    <li><i class="fas fa-check"></i> Email Notifications</li>
+                    <li><i class="fas fa-check"></i> Easy to Use</li>
+                </ul>
+                <a href="{{ url_for('donor_register') }}" class="btn btn-register">
+                    <i class="fas fa-user-plus"></i> Register Now
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- STATS SECTION -->
+<section class="stats-section">
+    <div class="stats-container">
+        <div class="stat-item">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-number" data-target="1000">0</div>
+            <div class="stat-label">Registered Donors</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon"><i class="fas fa-tint"></i></div>
+            <div class="stat-number" data-target="500">0</div>
+            <div class="stat-label">Blood Donations</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon"><i class="fas fa-heart"></i></div>
+            <div class="stat-number" data-target="250">0</div>
+            <div class="stat-label">Lives Saved</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon"><i class="fas fa-hospital"></i></div>
+            <div class="stat-number" data-target="50">0</div>
+            <div class="stat-label">Partner Hospitals</div>
+        </div>
+    </div>
+</section>
+
+<!-- BLOOD AVAILABILITY PREVIEW -->
+<section class="blood-preview-section" id="blood-availability">
+    <div class="section-container">
+        <div class="section-header">
+            <h2><i class="fas fa-tint"></i> Current Blood Availability</h2>
+            <p>Live blood stock levels across all blood groups</p>
+        </div>
+        <div class="blood-grid">
+            {% for item in stock %}
+            <div class="blood-card {% if item.quantity == 0 %}blood-unavailable{% elif item.quantity < 10 %}blood-low{% else %}blood-available{% endif %}">
+                <div class="blood-type">{{ item.blood_group }}</div>
+                <div class="blood-qty">{{ item.quantity }} <span>units</span></div>
+                <div class="blood-status">
+                    {% if item.quantity == 0 %}
+                    <span class="status-badge status-unavailable"><i class="fas fa-times-circle"></i> Unavailable</span>
+                    {% elif item.quantity < 10 %}
+                    <span class="status-badge status-low"><i class="fas fa-exclamation-triangle"></i> Low Stock</span>
+                    {% else %}
+                    <span class="status-badge status-available"><i class="fas fa-check-circle"></i> Available</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="section-cta">
+            <a href="{{ url_for('blood_availability') }}" class="btn btn-primary">View Full Availability</a>
+        </div>
+    </div>
+</section>
+
+<!-- ABOUT SECTION -->
+<section class="about-section" id="about">
+    <div class="section-container">
+        <div class="about-grid">
+            <div class="about-content">
+                <div class="section-header left-align">
+                    <h2>About Our Portal</h2>
+                    <p>Connecting donors with lives in need</p>
+                </div>
+                <p>The Blood Donor and Emergency Availability Portal is a comprehensive digital platform designed to bridge the gap between blood donors and those in urgent need. Our system makes the process of blood donation simple, transparent, and efficient.</p>
+                <p>Built as an engineering PBL project, this portal demonstrates how technology can be used to save lives through intelligent donor management, real-time blood stock tracking, and automated emergency response systems.</p>
+                <div class="about-features">
+                    <div class="about-feature"><i class="fas fa-shield-alt"></i><span>Secure & Private</span></div>
+                    <div class="about-feature"><i class="fas fa-bolt"></i><span>Real-time Updates</span></div>
+                    <div class="about-feature"><i class="fas fa-envelope"></i><span>Email Notifications</span></div>
+                    <div class="about-feature"><i class="fas fa-mobile-alt"></i><span>Responsive Design</span></div>
+                </div>
+            </div>
+            <div class="about-visual">
+                <div class="about-visual-card">
+                    <i class="fas fa-heartbeat about-big-icon"></i>
+                    <h3>Why Donate Blood?</h3>
+                    <ul class="why-donate">
+                        <li><i class="fas fa-angle-right"></i> One donation can save up to 3 lives</li>
+                        <li><i class="fas fa-angle-right"></i> Blood cannot be manufactured artificially</li>
+                        <li><i class="fas fa-angle-right"></i> Donation helps in accident emergencies</li>
+                        <li><i class="fas fa-angle-right"></i> Supports cancer and surgery patients</li>
+                        <li><i class="fas fa-angle-right"></i> Free health checkup for donors</li>
+                    </ul>
+                    <a href="{{ url_for('donor_register') }}" class="btn btn-primary mt-20">Become a Donor Today</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+    <div class="section-container">
+        <div class="section-header">
+            <h2>How It Works</h2>
+            <p>Simple steps to save a life</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-num">01</div>
+                <div class="step-icon"><i class="fas fa-user-plus"></i></div>
+                <h3>Register</h3>
+                <p>Create your donor profile with your blood group and location details.</p>
+            </div>
+            <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+            <div class="step-card">
+                <div class="step-num">02</div>
+                <div class="step-icon"><i class="fas fa-file-medical"></i></div>
+                <h3>Request</h3>
+                <p>Submit a blood donation request through your donor dashboard.</p>
+            </div>
+            <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+            <div class="step-card">
+                <div class="step-num">03</div>
+                <div class="step-icon"><i class="fas fa-check-double"></i></div>
+                <h3>Approval</h3>
+                <p>Admin reviews and approves your request. You receive an email notification.</p>
+            </div>
+            <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+            <div class="step-card">
+                <div class="step-num">04</div>
+                <div class="step-icon"><i class="fas fa-hand-holding-heart"></i></div>
+                <h3>Donate</h3>
+                <p>Visit the authorized blood bank and complete your life-saving donation.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- EMERGENCY CTA -->
+<section class="emergency-cta-section">
+    <div class="emergency-cta-content">
+        <i class="fas fa-ambulance emergency-icon"></i>
+        <div>
+            <h2>Blood Emergency?</h2>
+            <p>Submit an urgent blood request and our team will respond immediately.</p>
+        </div>
+        <a href="{{ url_for('emergency_request') }}" class="btn btn-white-outline">
+            <i class="fas fa-exclamation-circle"></i> Request Emergency Blood
+        </a>
+    </div>
+</section>
+
+<!-- CONTACT SECTION -->
+<section class="contact-section" id="contact">
+    <div class="section-container">
+        <div class="section-header">
+            <h2>Contact Us</h2>
+            <p>Reach out for any queries or assistance</p>
+        </div>
+        <div class="contact-grid">
+            <div class="contact-card">
+                <i class="fas fa-phone-alt"></i>
+                <h4>Phone</h4>
+                <p>+91 98765 43210</p>
+                <p>24/7 Emergency Helpline</p>
+            </div>
+            <div class="contact-card">
+                <i class="fas fa-envelope"></i>
+                <h4>Email</h4>
+                <p>admin@bloodportal.com</p>
+                <p>support@bloodportal.com</p>
+            </div>
+            <div class="contact-card">
+                <i class="fas fa-map-marker-alt"></i>
+                <h4>Address</h4>
+                <p>Blood Donor Portal</p>
+                <p>Engineering College Campus</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

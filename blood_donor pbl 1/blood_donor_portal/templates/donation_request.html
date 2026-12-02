@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Blood Donation Request - Blood Donor Portal{% endblock %}
+{% block content %}
+<section class="register-section">
+    <div class="register-container">
+        <div class="register-header">
+            <div class="register-icon"><i class="fas fa-file-medical"></i></div>
+            <h2>Blood Donation Request</h2>
+            <p>Submit your donation request. Admin will review and approve it shortly.</p>
+        </div>
+
+        <div class="info-banner">
+            <i class="fas fa-info-circle"></i>
+            <strong>Note:</strong> Your request will be reviewed by the administrator. You will receive an email notification once a decision is made.
+        </div>
+
+        <form method="POST" action="{{ url_for('donation_request') }}" class="register-form">
+            <div class="form-section">
+                <h3 class="form-section-title"><i class="fas fa-user"></i> Donor Information (Auto-filled)</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Donor Name</label>
+                        <input type="text" class="form-control" value="{{ donor.full_name }}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Donor Email</label>
+                        <input type="text" class="form-control" value="{{ donor.email }}" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="form-section-title"><i class="fas fa-tint"></i> Donation Details</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="blood_group">Blood Group <span class="required">*</span></label>
+                        <select id="blood_group" name="blood_group" class="form-control" required>
+                            {% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+                            <option value="{{ bg }}" {% if donor.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="donation_date">Available Donation Date <span class="required">*</span></label>
+                        <input type="date" id="donation_date" name="donation_date" class="form-control" required
+                               min="{{ now[:10] if now else '' }}">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contact_number">Contact Number <span class="required">*</span></label>
+                        <input type="tel" id="contact_number" name="contact_number" class="form-control"
+                               placeholder="Your contact number" required
+                               value="{{ donor.mobile }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Location / Address <span class="required">*</span></label>
+                        <input type="text" id="location" name="location" class="form-control"
+                               placeholder="Where you can donate" required
+                               value="{{ donor.city }}, {{ donor.state }}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="additional_info">Additional Information</label>
+                    <textarea id="additional_info" name="additional_info" class="form-control" rows="3"
+                              placeholder="Any medical conditions, preferred time, or other information..."></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('donor_dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-paper-plane"></i> Submit Donation Request
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

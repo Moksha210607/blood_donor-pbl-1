@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Donor Login - Blood Donor Portal{% endblock %}
+{% block content %}
+<section class="auth-section">
+    <div class="auth-container">
+        <div class="auth-left donor-auth-left">
+            <div class="auth-left-content">
+                <i class="fas fa-user-md auth-big-icon"></i>
+                <h2>Donor Portal</h2>
+                <p>Welcome back! Log in to access your donor dashboard and manage your donation requests.</p>
+                <ul class="auth-features">
+                    <li><i class="fas fa-check-circle"></i> Submit Donation Requests</li>
+                    <li><i class="fas fa-check-circle"></i> Track Request Status</li>
+                    <li><i class="fas fa-check-circle"></i> View Notifications</li>
+                    <li><i class="fas fa-check-circle"></i> Update Profile</li>
+                    <li><i class="fas fa-check-circle"></i> View Blood Availability</li>
+                </ul>
+            </div>
+        </div>
+        <div class="auth-right">
+            <div class="auth-form-box">
+                <div class="auth-header">
+                    <div class="auth-icon donor-icon"><i class="fas fa-user-md"></i></div>
+                    <h2>Donor Login</h2>
+                    <p>Access your donor dashboard</p>
+                </div>
+                <form method="POST" action="{{ url_for('donor_login') }}" class="auth-form">
+                    <div class="form-group">
+                        <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+                        <input type="email" id="email" name="email" class="form-control"
+                               placeholder="Enter your email" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password" name="password" class="form-control"
+                                   placeholder="Enter your password" required autocomplete="current-password">
+                            <button type="button" class="toggle-pwd" onclick="togglePwd('password')">
+                                <i class="fas fa-eye" id="eye-password"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-donor btn-full">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+                <div class="auth-divider">New to the portal?</div>
+                <a href="{{ url_for('donor_register') }}" class="btn btn-outline-primary btn-full">
+                    <i class="fas fa-user-plus"></i> Create New Account
+                </a>
+                <div class="auth-footer-link">
+                    <a href="{{ url_for('index') }}"><i class="fas fa-home"></i> Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% block title %}Donor Dashboard - Blood Donor Portal{% endblock %}
+{% block content %}
+<section class="dashboard-section">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar donor-sidebar">
+            <div class="sidebar-profile">
+                <div class="profile-avatar">{{ donor.full_name[0].upper() }}</div>
+                <div class="profile-info">
+                    <h4>{{ donor.full_name }}</h4>
+                    <span class="blood-badge">{{ donor.blood_group }}</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#overview" class="sidebar-link active" data-tab="overview">
+                    <i class="fas fa-tachometer-alt"></i> Overview
+                </a>
+                <a href="#my-requests" class="sidebar-link" data-tab="my-requests">
+                    <i class="fas fa-file-medical"></i> My Requests
+                </a>
+                <a href="{{ url_for('donation_request') }}" class="sidebar-link">
+                    <i class="fas fa-plus-circle"></i> New Donation Request
+                </a>
+                <a href="#profile" class="sidebar-link" data-tab="profile">
+                    <i class="fas fa-user"></i> My Profile
+                </a>
+                <a href="#notifications" class="sidebar-link" data-tab="notifications">
+                    <i class="fas fa-bell"></i> Notifications
+                    {% if notifications %}<span class="badge-count">{{ notifications|length }}</span>{% endif %}
+                </a>
+                <a href="#blood-stock" class="sidebar-link" data-tab="blood-stock">
+                    <i class="fas fa-tint"></i> Blood Availability
+                </a>
+                <a href="{{ url_for('donor_logout') }}" class="sidebar-link sidebar-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="dashboard-main">
+            <div class="dashboard-header">
+                <h2><i class="fas fa-tachometer-alt"></i> Donor Dashboard</h2>
+                <span class="dash-welcome">Welcome, {{ donor.full_name }}!</span>
+            </div>
+
+            <!-- OVERVIEW TAB -->
+            <div class="tab-content active" id="tab-overview">
+                <div class="dash-cards">
+                    <div class="dash-card card-blue">
+                        <div class="dash-card-icon"><i class="fas fa-file-medical"></i></div>
+                        <div class="dash-card-info">
+                            <div class="dash-card-num">{{ requests_list|length }}</div>
+                            <div class="dash-card-label">Total Requests</div>
+                        </div>
+                    </div>
+                    <div class="dash-card card-yellow">
+                        <div class="dash-card-icon"><i class="fas fa-clock"></i></div>
+                        <div class="dash-card-info">
+                            <div class="dash-card-num">{{ requests_list|selectattr('status','equalto','PENDING')|list|length }}</div>
+                            <div class="dash-card-label">Pending</div>
+                        </div>
+                    </div>
+                    <div class="dash-card card-green">
+                        <div class="dash-card-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="dash-card-info">
+                            <div class="dash-card-num">{{ requests_list|selectattr('status','equalto','APPROVED')|list|length }}</div>
+                            <div class="dash-card-label">Approved</div>
+                        </div>
+                    </div>
+                    <div class="dash-card card-red">
+                        <div class="dash-card-icon"><i class="fas fa-times-circle"></i></div>
+                        <div class="dash-card-info">
+                            <div class="dash-card-num">{{ requests_list|selectattr('status','equalto','REJECTED')|list|length }}</div>
+                            <div class="dash-card-label">Rejected</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dash-quick-actions">
+                    <h3>Quick Actions</h3>
+                    <div class="quick-actions-grid">
+                        <a href="{{ url_for('donation_request') }}" class="quick-action-btn">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>New Donation Request</span>
+                        </a>
+                        <a href="{{ url_for('update_profile') }}" class="quick-action-btn">
+                            <i class="fas fa-user-edit"></i>
+                            <span>Update Profile</span>
+                        </a>
+                        <a href="{{ url_for('blood_availability') }}" class="quick-action-btn">
+                            <i class="fas fa-tint"></i>
+                            <span>Blood Availability</span>
+                        </a>
+                        <a href="{{ url_for('emergency_request') }}" class="quick-action-btn emergency-action">
+                            <i class="fas fa-ambulance"></i>
+                            <span>Emergency Request</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Recent Requests -->
+                {% if requests_list %}
+                <div class="recent-requests">
+                    <h3>Recent Requests</h3>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Blood Group</th>
+                                    <th>Donation Date</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th>Submitted</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in requests_list[:5] %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td><span class="blood-badge">{{ req.blood_group }}</span></td>
+                                    <td>{{ req.donation_date }}</td>
+                                    <td>{{ req.location }}</td>
+                                    <td>
+                                        <span class="status-pill status-{{ req.status.lower() }}">
+                                            {{ req.status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ req.submitted_at[:10] }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- MY REQUESTS TAB -->
+            <div class="tab-content" id="tab-my-requests">
+                <div class="tab-header">
+                    <h3><i class="fas fa-file-medical"></i> My Donation Requests</h3>
+                    <a href="{{ url_for('donation_request') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> New Request
+                    </a>
+                </div>
+                {% if requests_list %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Blood Group</th>
+                                <th>Donation Date</th>
+                                <th>Contact</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Admin Note</th>
+                                <th>Submitted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in requests_list %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td><span class="blood-badge">{{ req.blood_group }}</span></td>
+                                <td>{{ req.donation_date }}</td>
+                                <td>{{ req.contact_number }}</td>
+                                <td>{{ req.location }}</td>
+                                <td><span class="status-pill status-{{ req.status.lower() }}">{{ req.status }}</span></td>
+                                <td>{{ req.admin_note or '-' }}</td>
+                                <td>{{ req.submitted_at[:10] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-file-medical"></i>
+                    <p>No donation requests yet.</p>
+                    <a href="{{ url_for('donation_request') }}" class="btn btn-primary">Submit Your First Request</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- PROFILE TAB -->
+            <div class="tab-content" id="tab-profile">
+                <div class="tab-header">
+                    <h3><i class="fas fa-user"></i> My Profile</h3>
+                    <a href="{{ url_for('update_profile') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </a>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-avatar-lg">{{ donor.full_name[0].upper() }}</div>
+                    <div class="profile-details">
+                        <div class="profile-row">
+                            <span class="profile-label"><i class="fas fa-user"></i> Full Name</span>
+                            <span class="profile-value">{{ donor.full_name }}</span>
+                        </div>
+                        <div class="profile-row">
+                            <span class="profile-label"><i class="fas fa-envelope"></i> Email</span>
+                            <span class="profile-value">{{ donor.email }}</span>
+                        </div>
+                        <div class="profile-row">
+                            <span class="profile-label"><i class="fas fa-phone"></i> Mobile</span>
+                            <span class="profile-value">{{ donor.mobile }}</span>
+                        </div>
+                        <div class="profile-row">
+                            <span class="profile-label"><i class="fas fa-tint"></i> Blood Group</span>
+                            <span class="profile-value"><span class="blood-badge">{{ donor.blood_group }}</span></span>
+                        </div>
+                        <div class="profile-row">
+                            <span class="profile-label"><i class="fas fa-birthday-cake"></i> Age</span>
+                            <span class="profile-value">{{ donor.age }} years</span>
+                        </div>
+                        <div class="profile-row">
+                            <span class="profile-label"><i class="fas fa-venus-mars"></i> Gender</span>
+                            <span class="profile-value">{{ donor.gender }}</span>
+                        </div>
+                        <div class="profile-row">
+                            <span class="profile-label"><i class="fas fa-map-marker-alt"></i> Location</span>
+                            <span class="profile-value">{{ donor.city }}, {{ donor.district }}, {{ donor.state }}</span>
+                        </div>
+                        <div class="profile-row">
+                            <span class="profile-label"><i class="fas fa-home"></i> Address</span>
+                            <span class="profile-value">{{ donor.address }}</span>
+                        </div>
+                        <div class="profile-row">
+                            <span class="profile-label"><i class="fas fa-calendar"></i> Registered On</span>
+                            <span class="profile-value">{{ donor.created_at[:10] }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS TAB -->
+            <div class="tab-content" id="tab-notifications">
+                <div class="tab-header">
+                    <h3><i class="fas fa-bell"></i> Notifications</h3>
+                </div>
+                {% if notifications %}
+                <div class="notifications-list">
+                    {% for n in notifications %}
+                    <div class="notification-item {% if 'APPROVED' in n.subject %}notif-success{% elif 'Update' in n.subject %}notif-warning{% else %}notif-info{% endif %}">
+                        <div class="notif-icon">
+                            {% if 'APPROVED' in n.subject %}<i class="fas fa-check-circle"></i>
+                            {% elif 'Update' in n.subject %}<i class="fas fa-info-circle"></i>
+                            {% else %}<i class="fas fa-bell"></i>{% endif %}
+                        </div>
+                        <div class="notif-content">
+                            <div class="notif-subject">{{ n.subject }}</div>
+                            <div class="notif-date"><i class="fas fa-clock"></i> {{ n.sent_at[:16] }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-bell-slash"></i>
+                    <p>No notifications yet.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- BLOOD STOCK TAB -->
+            <div class="tab-content" id="tab-blood-stock">
+                <div class="tab-header">
+                    <h3><i class="fas fa-tint"></i> Blood Availability</h3>
+                </div>
+                <div class="blood-grid">
+                    {% for item in stock %}
+                    <div class="blood-card {% if item.quantity == 0 %}blood-unavailable{% elif item.quantity < 10 %}blood-low{% else %}blood-available{% endif %}">
+                        <div class="blood-type">{{ item.blood_group }}</div>
+                        <div class="blood-qty">{{ item.quantity }} <span>units</span></div>
+                        <div class="blood-status">
+                            {% if item.quantity == 0 %}
+                            <span class="status-badge status-unavailable"><i class="fas fa-times-circle"></i> Unavailable</span>
+                            {% elif item.quantity < 10 %}
+                            <span class="status-badge status-low"><i class="fas fa-exclamation-triangle"></i> Low Stock</span>
+                            {% else %}
+                            <span class="status-badge status-available"><i class="fas fa-check-circle"></i> Available</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Tab navigation
+document.querySelectorAll('.sidebar-link[data-tab]').forEach(link => {
+    link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const tab = this.getAttribute('data-tab');
+        document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-' + tab).classList.add('active');
+    });
+});
+</script>
+{% endblock %}

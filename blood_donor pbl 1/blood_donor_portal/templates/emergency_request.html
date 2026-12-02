@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Emergency Blood Request - Blood Donor Portal{% endblock %}
+{% block content %}
+<section class="register-section emergency-section">
+    <div class="register-container">
+        <div class="register-header emergency-header">
+            <div class="register-icon emergency-icon-box"><i class="fas fa-ambulance"></i></div>
+            <h2>Emergency Blood Request</h2>
+            <p>Fill in the details below. Our team will respond immediately.</p>
+        </div>
+
+        <div class="alert-banner alert-danger alert-emergency">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Emergency?</strong> Call our 24/7 Helpline: <strong>+91 98765 43210</strong>
+        </div>
+
+        <form method="POST" action="{{ url_for('emergency_request') }}" class="register-form">
+            <div class="form-section">
+                <h3 class="form-section-title"><i class="fas fa-user-injured"></i> Patient Information</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patient_name">Patient Name <span class="required">*</span></label>
+                        <input type="text" id="patient_name" name="patient_name" class="form-control"
+                               placeholder="Full name of patient" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="blood_group">Required Blood Group <span class="required">*</span></label>
+                        <select id="blood_group" name="blood_group" class="form-control" required>
+                            <option value="">-- Select Blood Group --</option>
+                            {% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+                            <option value="{{ bg }}">{{ bg }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quantity">Required Quantity (units) <span class="required">*</span></label>
+                        <input type="number" id="quantity" name="quantity" class="form-control"
+                               placeholder="Number of units required" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contact_number">Contact Number <span class="required">*</span></label>
+                        <input type="tel" id="contact_number" name="contact_number" class="form-control"
+                               placeholder="Emergency contact number" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="form-section-title"><i class="fas fa-hospital"></i> Hospital Information</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="hospital_name">Hospital Name <span class="required">*</span></label>
+                        <input type="text" id="hospital_name" name="hospital_name" class="form-control"
+                               placeholder="Name of hospital or medical center" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="city">City <span class="required">*</span></label>
+                        <input type="text" id="city" name="city" class="form-control"
+                               placeholder="City where hospital is located" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Contact Email <span class="required">*</span></label>
+                        <input type="email" id="email" name="email" class="form-control"
+                               placeholder="Email for follow-up contact" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Emergency Description</label>
+                        <textarea id="description" name="description" class="form-control" rows="3"
+                                  placeholder="Describe the emergency situation..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-home"></i> Back to Home
+                </a>
+                <button type="submit" class="btn btn-emergency btn-lg">
+                    <i class="fas fa-ambulance"></i> Submit Emergency Request
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

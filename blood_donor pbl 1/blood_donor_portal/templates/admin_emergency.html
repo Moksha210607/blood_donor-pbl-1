@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Emergency Requests - Admin{% endblock %}
+{% block content %}
+<section class="admin-page-section">
+    <div class="admin-page-container">
+        <div class="page-header">
+            <div>
+                <h2><i class="fas fa-ambulance"></i> Emergency Blood Requests</h2>
+                <p>Manage urgent blood requests submitted by patients or hospitals</p>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+
+        {% if emergencies %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Patient Name</th>
+                        <th>Blood Group</th>
+                        <th>Qty Needed</th>
+                        <th>Hospital</th>
+                        <th>City</th>
+                        <th>Contact</th>
+                        <th>Email</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for em in emergencies %}
+                    <tr class="{% if em.status == 'PENDING' %}row-pending{% elif em.status == 'APPROVED' %}row-approved{% else %}row-rejected{% endif %}">
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ em.patient_name }}</strong></td>
+                        <td><span class="blood-badge">{{ em.blood_group }}</span></td>
+                        <td>{{ em.quantity }} units</td>
+                        <td>{{ em.hospital_name }}</td>
+                        <td>{{ em.city }}</td>
+                        <td>{{ em.contact_number }}</td>
+                        <td>{{ em.email }}</td>
+                        <td>{{ em.description or '-' }}</td>
+                        <td><span class="status-pill status-{{ em.status.lower() }}">{{ em.status }}</span></td>
+                        <td>{{ em.submitted_at[:10] }}</td>
+                        <td>
+                            {% if em.status == 'PENDING' %}
+                            <div class="action-btns">
+                                <form method="POST" action="{{ url_for('approve_emergency', req_id=em.id) }}" style="display:inline"
+                                      onsubmit="return confirm('Approve this emergency request?')">
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="fas fa-check"></i> Approve
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('reject_emergency', req_id=em.id) }}" style="display:inline"
+                                      onsubmit="return confirm('Reject this emergency request?')">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-times"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                            {% else %}
+                            <span class="text-muted">Processed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-ambulance"></i>
+            <p>No emergency requests at this time.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

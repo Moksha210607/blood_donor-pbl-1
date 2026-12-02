@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Manage Donors - Admin{% endblock %}
+{% block content %}
+<section class="admin-page-section">
+    <div class="admin-page-container">
+        <div class="page-header">
+            <div>
+                <h2><i class="fas fa-users"></i> Registered Donors</h2>
+                <p>Search and manage all registered blood donors</p>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+
+        <!-- SEARCH FORM -->
+        <div class="search-box">
+            <form method="GET" action="{{ url_for('admin_donors') }}" class="search-form">
+                <div class="search-row">
+                    <div class="form-group">
+                        <label>Search by Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Donor name..."
+                               value="{{ name }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Blood Group</label>
+                        <select name="blood_group" class="form-control">
+                            <option value="">All Groups</option>
+                            {% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+                            <option value="{{ bg }}" {% if blood_group==bg %}selected{% endif %}>{{ bg }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" name="city" class="form-control" placeholder="City..."
+                               value="{{ city }}">
+                    </div>
+                    <div class="form-group form-group-btn">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
+                        <a href="{{ url_for('admin_donors') }}" class="btn btn-outline-secondary">Reset</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="result-count">Found <strong>{{ donors|length }}</strong> donor(s)</div>
+
+        {% if donors %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Blood Group</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>City</th>
+                        <th>District</th>
+                        <th>State</th>
+                        <th>Registered</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in donors %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ d.full_name }}</strong></td>
+                        <td>{{ d.email }}</td>
+                        <td>{{ d.mobile }}</td>
+                        <td><span class="blood-badge">{{ d.blood_group }}</span></td>
+                        <td>{{ d.age }}</td>
+                        <td>{{ d.gender }}</td>
+                        <td>{{ d.city }}</td>
+                        <td>{{ d.district }}</td>
+                        <td>{{ d.state }}</td>
+                        <td>{{ d.created_at[:10] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-users"></i>
+            <p>No donors found matching your search.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

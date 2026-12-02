@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Admin Login - Blood Donor Portal{% endblock %}
+{% block content %}
+<section class="auth-section">
+    <div class="auth-container">
+        <div class="auth-left admin-auth-left">
+            <div class="auth-left-content">
+                <i class="fas fa-user-shield auth-big-icon"></i>
+                <h2>Admin Portal</h2>
+                <p>Secure access for authorized administrators only.</p>
+                <ul class="auth-features">
+                    <li><i class="fas fa-check-circle"></i> Manage All Donors</li>
+                    <li><i class="fas fa-check-circle"></i> Approve / Reject Requests</li>
+                    <li><i class="fas fa-check-circle"></i> Blood Stock Management</li>
+                    <li><i class="fas fa-check-circle"></i> Emergency Requests</li>
+                    <li><i class="fas fa-check-circle"></i> Email Notifications</li>
+                </ul>
+                <div class="default-creds">
+                    <p><strong>Default Credentials:</strong></p>
+                    <p>Email: admin@bloodportal.com</p>
+                    <p>Password: Admin@123</p>
+                </div>
+            </div>
+        </div>
+        <div class="auth-right">
+            <div class="auth-form-box">
+                <div class="auth-header">
+                    <div class="auth-icon admin-icon"><i class="fas fa-user-shield"></i></div>
+                    <h2>Admin Login</h2>
+                    <p>Enter your credentials to access the admin dashboard</p>
+                </div>
+                <form method="POST" action="{{ url_for('admin_login') }}" class="auth-form" id="adminLoginForm">
+                    <div class="form-group">
+                        <label for="email"><i class="fas fa-envelope"></i> Admin Email</label>
+                        <input type="email" id="email" name="email" class="form-control"
+                               placeholder="Enter admin email" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password" name="password" class="form-control"
+                                   placeholder="Enter password" required autocomplete="current-password">
+                            <button type="button" class="toggle-pwd" onclick="togglePwd('password')">
+                                <i class="fas fa-eye" id="eye-password"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-admin btn-full">
+                        <i class="fas fa-sign-in-alt"></i> Login as Admin
+                    </button>
+                </form>
+                <div class="auth-footer-link">
+                    <a href="{{ url_for('index') }}"><i class="fas fa-home"></i> Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

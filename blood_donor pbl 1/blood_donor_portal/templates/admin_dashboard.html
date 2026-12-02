@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Blood Donor Portal{% endblock %}
+{% block content %}
+<section class="dashboard-section admin-dashboard-section">
+    <div class="dashboard-container">
+        <!-- Admin Sidebar -->
+        <aside class="dashboard-sidebar admin-sidebar">
+            <div class="sidebar-profile">
+                <div class="profile-avatar admin-avatar"><i class="fas fa-user-shield"></i></div>
+                <div class="profile-info">
+                    <h4>{{ session.admin_username }}</h4>
+                    <span class="admin-role-badge">Administrator</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#overview" class="sidebar-link active" data-tab="overview">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard Overview
+                </a>
+                <a href="{{ url_for('admin_donors') }}" class="sidebar-link">
+                    <i class="fas fa-users"></i> Manage Donors
+                </a>
+                <a href="{{ url_for('admin_requests') }}" class="sidebar-link">
+                    <i class="fas fa-file-medical"></i> All Requests
+                </a>
+                <a href="{{ url_for('admin_requests') }}?status=PENDING" class="sidebar-link">
+                    <i class="fas fa-clock"></i> Pending Requests
+                    {% if stats.pending_requests > 0 %}
+                    <span class="badge-count">{{ stats.pending_requests }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('admin_blood_stock') }}" class="sidebar-link">
+                    <i class="fas fa-tint"></i> Blood Stock
+                    {% if low_stock %}<span class="badge-count warn">{{ low_stock|length }}</span>{% endif %}
+                </a>
+                <a href="{{ url_for('admin_emergency') }}" class="sidebar-link">
+                    <i class="fas fa-ambulance"></i> Emergency Requests
+                    {% if stats.emergency_requests > 0 %}
+                    <span class="badge-count">{{ stats.emergency_requests }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('admin_notifications') }}" class="sidebar-link">
+                    <i class="fas fa-bell"></i> Notifications
+                </a>
+                <a href="{{ url_for('admin_logout') }}" class="sidebar-link sidebar-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="dashboard-main">
+            <div class="dashboard-header">
+                <h2><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
+                <span class="dash-welcome">Welcome, {{ session.admin_username }}!</span>
+            </div>
+
+            <!-- LOW STOCK ALERT -->
+            {% if low_stock %}
+            <div class="alert-banner alert-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Low Blood Stock Alert!</strong>
+                {% for item in low_stock %}
+                <span class="alert-tag">{{ item.blood_group }}: {{ item.quantity }} units</span>
+                {% endfor %}
+                <a href="{{ url_for('admin_blood_stock') }}" class="btn btn-sm btn-white">Update Stock</a>
+            </div>
+            {% endif %}
+
+            <!-- STATS CARDS -->
+            <div class="dash-cards">
+                <div class="dash-card card-blue">
+                    <div class="dash-card-icon"><i class="fas fa-users"></i></div>
+                    <div class="dash-card-info">
+                        <div class="dash-card-num">{{ stats.total_donors }}</div>
+                        <div class="dash-card-label">Total Donors</div>
+                    </div>
+                </div>
+                <div class="dash-card card-yellow">
+                    <div class="dash-card-icon"><i class="fas fa-clock"></i></div>
+                    <div class="dash-card-info">
+                        <div class="dash-card-num">{{ stats.pending_requests }}</div>
+                        <div class="dash-card-label">Pending Requests</div>
+                    </div>
+                </div>
+                <div class="dash-card card-green">
+                    <div class="dash-card-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="dash-card-info">
+                        <div class="dash-card-num">{{ stats.approved_requests }}</div>
+                        <div class="dash-card-label">Approved Requests</div>
+                    </div>
+                </div>
+                <div class="dash-card card-red">
+                    <div class="dash-card-icon"><i class="fas fa-times-circle"></i></div>
+                    <div class="dash-card-info">
+                        <div class="dash-card-num">{{ stats.rejected_requests }}</div>
+                        <div class="dash-card-label">Rejected Requests</div>
+                    </div>
+                </div>
+                <div class="dash-card card-orange">
+                    <div class="dash-card-icon"><i class="fas fa-ambulance"></i></div>
+                    <div class="dash-card-info">
+                        <div class="dash-card-num">{{ stats.emergency_requests }}</div>
+                        <div class="dash-card-label">Emergency (Pending)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PENDING REQUESTS TABLE -->
+            <div class="dash-section">
+                <div class="dash-section-header">
+                    <h3><i class="fas fa-clock"></i> Pending Donation Requests</h3>
+                    <a href="{{ url_for('admin_requests') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                {% if pending %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Donor Name</th>
+                                <th>Email</th>
+                                <th>Blood Group</th>
+                                <th>Donation Date</th>
+                                <th>Location</th>
+                                <th>Submitted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in pending %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td><strong>{{ req.donor_name }}</strong></td>
+                                <td>{{ req.donor_email }}</td>
+                                <td><span class="blood-badge">{{ req.blood_group }}</span></td>
+                                <td>{{ req.donation_date }}</td>
+                                <td>{{ req.location }}</td>
+                                <td>{{ req.submitted_at[:10] }}</td>
+                                <td>
+                                    <div class="action-btns">
+                                        <form method="POST" action="{{ url_for('approve_request', req_id=req.id) }}" style="display:inline"
+                                              onsubmit="return confirm('Approve this donation request and send email to {{ req.donor_email }}?')">
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="fas fa-check"></i> Approve
+                                            </button>
+                                        </form>
+                                        <button type="button" class="btn btn-sm btn-danger"
+                                                onclick="openRejectModal({{ req.id }}, '{{ req.donor_email }}')">
+                                            <i class="fas fa-times"></i> Reject
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-check-double"></i>
+                    <p>No pending requests. All caught up!</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- BLOOD STOCK PREVIEW -->
+            <div class="dash-section">
+                <div class="dash-section-header">
+                    <h3><i class="fas fa-tint"></i> Blood Stock Overview</h3>
+                    <a href="{{ url_for('admin_blood_stock') }}" class="btn btn-sm btn-outline-primary">Manage Stock</a>
+                </div>
+                <div class="blood-grid">
+                    {% for item in stock %}
+                    <div class="blood-card {% if item.quantity == 0 %}blood-unavailable{% elif item.quantity < threshold %}blood-low{% else %}blood-available{% endif %}">
+                        <div class="blood-type">{{ item.blood_group }}</div>
+                        <div class="blood-qty">{{ item.quantity }} <span>units</span></div>
+                        <div class="blood-status">
+                            {% if item.quantity == 0 %}
+                            <span class="status-badge status-unavailable">Unavailable</span>
+                            {% elif item.quantity < threshold %}
+                            <span class="status-badge status-low"><i class="fas fa-exclamation-triangle"></i> Low</span>
+                            {% else %}
+                            <span class="status-badge status-available">Available</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- RECENT EMERGENCY REQUESTS -->
+            {% if emergency %}
+            <div class="dash-section">
+                <div class="dash-section-header">
+                    <h3><i class="fas fa-ambulance"></i> Recent Emergency Requests</h3>
+                    <a href="{{ url_for('admin_emergency') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Blood Group</th>
+                                <th>Hospital</th>
+                                <th>City</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for em in emergency[:5] %}
+                            <tr>
+                                <td>{{ em.patient_name }}</td>
+                                <td><span class="blood-badge">{{ em.blood_group }}</span></td>
+                                <td>{{ em.hospital_name }}</td>
+                                <td>{{ em.city }}</td>
+                                <td>{{ em.contact_number }}</td>
+                                <td><span class="status-pill status-{{ em.status.lower() }}">{{ em.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- REJECT MODAL -->
+<div class="modal-overlay" id="rejectModal" style="display:none">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3><i class="fas fa-times-circle"></i> Reject Donation Request</h3>
+            <button onclick="closeRejectModal()" class="modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <form method="POST" id="rejectForm">
+            <div class="modal-body">
+                <p>Rejecting request for: <strong id="rejectEmail"></strong></p>
+                <div class="form-group">
+                    <label for="admin_note">Reason for Rejection (optional)</label>
+                    <textarea name="admin_note" id="admin_note" class="form-control" rows="3"
+                              placeholder="Provide a reason (this will NOT be sent to the donor via email, just stored for records)"></textarea>
+                </div>
+                <p class="modal-warning"><i class="fas fa-info-circle"></i> A rejection email will be sent to the donor automatically.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeRejectModal()" class="btn btn-outline-secondary">Cancel</button>
+                <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Reject this request and send rejection email?')">
+                    <i class="fas fa-times"></i> Confirm Rejection
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function openRejectModal(reqId, email) {
+    document.getElementById('rejectForm').action = '/admin/reject/' + reqId;
+    document.getElementById('rejectEmail').textContent = email;
+    document.getElementById('rejectModal').style.display = 'flex';
+}
+function closeRejectModal() {
+    document.getElementById('rejectModal').style.display = 'none';
+}
+document.getElementById('rejectModal').addEventListener('click', function(e) {
+    if (e.target === this) closeRejectModal();
+});
+</script>
+{% endblock %}

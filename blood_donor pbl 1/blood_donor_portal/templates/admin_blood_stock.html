@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Blood Stock Management - Admin{% endblock %}
+{% block content %}
+<section class="admin-page-section">
+    <div class="admin-page-container">
+        <div class="page-header">
+            <div>
+                <h2><i class="fas fa-tint"></i> Blood Stock Management</h2>
+                <p>Update and monitor blood inventory levels</p>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+
+        {% if low_stock %}
+        <div class="alert-banner alert-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Low Stock Alert!</strong> The following blood groups need immediate replenishment:
+            {% for item in low_stock %}
+            <span class="alert-tag">{{ item.blood_group }}: {{ item.quantity }} units</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- UPDATE FORM -->
+        <div class="stock-update-card">
+            <h3><i class="fas fa-edit"></i> Update Blood Stock</h3>
+            <form method="POST" action="{{ url_for('admin_blood_stock') }}" class="stock-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="blood_group">Blood Group</label>
+                        <select id="blood_group" name="blood_group" class="form-control" required>
+                            {% for item in stock %}
+                            <option value="{{ item.blood_group }}">{{ item.blood_group }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantity">New Quantity (units)</label>
+                        <input type="number" id="quantity" name="quantity" class="form-control"
+                               min="0" placeholder="Enter quantity" required>
+                    </div>
+                    <div class="form-group form-group-btn">
+                        <button type="submit" class="btn btn-primary"
+                                onclick="return confirm('Update blood stock?')">
+                            <i class="fas fa-save"></i> Update Stock
+                        </button>
+                    </div>
+                </div>
+                <p class="form-hint"><i class="fas fa-info-circle"></i>
+                    Setting quantity below {{ threshold }} units will trigger a low-stock alert email to the admin.
+                </p>
+            </form>
+        </div>
+
+        <!-- STOCK TABLE -->
+        <div class="dash-section">
+            <h3>Current Blood Inventory</h3>
+            <div class="blood-grid">
+                {% for item in stock %}
+                <div class="blood-card {% if item.quantity == 0 %}blood-unavailable{% elif item.quantity < threshold %}blood-low{% else %}blood-available{% endif %}">
+                    <div class="blood-type">{{ item.blood_group }}</div>
+                    <div class="blood-qty">{{ item.quantity }} <span>units</span></div>
+                    <div class="blood-status">
+                        {% if item.quantity == 0 %}
+                        <span class="status-badge status-unavailable"><i class="fas fa-times-circle"></i> Unavailable</span>
+                        {% elif item.quantity < threshold %}
+                        <span class="status-badge status-low"><i class="fas fa-exclamation-triangle"></i> Low Stock</span>
+                        {% else %}
+                        <span class="status-badge status-available"><i class="fas fa-check-circle"></i> Available</span>
+                        {% endif %}
+                    </div>
+                    <div class="blood-updated">Updated: {{ item.updated_at[:10] }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- DETAILED TABLE -->
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Blood Group</th>
+                        <th>Quantity (units)</th>
+                        <th>Status</th>
+                        <th>Last Updated</th>
+                        <th>Quick Update</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in stock %}
+                    <tr class="{% if item.quantity < threshold %}row-low-stock{% endif %}">
+                        <td><span class="blood-badge">{{ item.blood_group }}</span></td>
+                        <td><strong>{{ item.quantity }}</strong></td>
+                        <td>
+                            {% if item.quantity == 0 %}
+                            <span class="status-pill status-rejected">Unavailable</span>
+                            {% elif item.quantity < threshold %}
+                            <span class="status-pill status-pending">⚠ Low Stock</span>
+                            {% else %}
+                            <span class="status-pill status-approved">Available</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.updated_at[:16] }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin_blood_stock') }}" style="display:flex; gap:8px; align-items:center">
+                                <input type="hidden" name="blood_group" value="{{ item.blood_group }}">
+                                <input type="number" name="quantity" class="form-control" style="width:100px"
+                                       value="{{ item.quantity }}" min="0">
+                                <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
